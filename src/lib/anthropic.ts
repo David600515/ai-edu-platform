@@ -3,7 +3,7 @@ import Anthropic from "@anthropic-ai/sdk";
 const apiKey = process.env.ANTHROPIC_API_KEY;
 
 if (!apiKey) {
-  console.warn("ANTHROPIC_API_KEY not set. AI features will not work.");
+  console.warn("ANTHROPIC_API_KEY 未设置，AI 功能将无法使用");
 }
 
 export const anthropic = new Anthropic({
