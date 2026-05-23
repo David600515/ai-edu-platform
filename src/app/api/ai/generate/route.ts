@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { callClaude } from "@/lib/anthropic";
-import { SYSTEM_PROMPTS, buildGeneratePrompt } from "@/lib/ai-prompts";
+import { callDeepSeek } from "@/lib/anthropic";
+import { buildGeneratePrompt } from "@/lib/ai-prompts";
 
 export async function POST(req: NextRequest) {
   try {
@@ -58,7 +58,7 @@ export async function POST(req: NextRequest) {
       .filter(Boolean)
       .join("\n---\n");
 
-    const prompt = buildGeneratePrompt({
+    const messages = buildGeneratePrompt({
       subject: subject.name,
       textbookVersion: subject.textbookVersion,
       grade: student.grade,
@@ -69,7 +69,7 @@ export async function POST(req: NextRequest) {
       examContent: examContent || undefined,
     });
 
-    const response = await callClaude(SYSTEM_PROMPTS.generateQuestions, [prompt]);
+    const response = await callDeepSeek(messages);
 
     let questions;
     try {

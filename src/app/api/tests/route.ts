@@ -14,6 +14,7 @@ export async function GET(req: NextRequest) {
       },
       include: {
         subject: true,
+        student: true,
         _count: { select: { questions: true } },
       },
       orderBy: { createdAt: "desc" },

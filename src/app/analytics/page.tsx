@@ -29,6 +29,7 @@ interface TestSession {
   obtainedScore: number;
   totalScore: number;
   createdAt: string;
+  studentId: string;
   subject: { name: string };
 }
 
@@ -82,18 +83,11 @@ export default function AnalyticsPage() {
     }
   }
 
-  const studentTests = tests.filter((t) => {
-    const student = students.find((s) => s.id === selectedStudent);
-    return student ? true : false;
-  });
-
   const student = students.find((s) => s.id === selectedStudent);
-  const studentFilteredTests = tests.filter((t) =>
-    student ? t.id : false
-  );
+  const filteredTests = tests.filter((t) => t.studentId === selectedStudent);
 
   const subjectStats: Record<string, { tests: number; avgAccuracy: number; avgDifficulty: number }> = {};
-  tests.forEach((t) => {
+  filteredTests.forEach((t) => {
     if (!subjectStats[t.subject.name]) {
       subjectStats[t.subject.name] = { tests: 0, avgAccuracy: 0, avgDifficulty: 0 };
     }
@@ -214,11 +208,11 @@ export default function AnalyticsPage() {
             <CardTitle className="text-base">难度趋势</CardTitle>
           </CardHeader>
           <CardContent>
-            {tests.length === 0 ? (
+            {filteredTests.length === 0 ? (
               <p className="text-slate-400 text-sm">暂无数据</p>
             ) : (
               <div className="space-y-3">
-                {tests.slice(0, 10).map((t) => (
+                {filteredTests.slice(0, 10).map((t) => (
                   <div key={t.id} className="flex items-center gap-3">
                     <span className="text-xs text-slate-400 w-16 shrink-0">
                       {new Date(t.createdAt).toLocaleDateString("zh-CN")}

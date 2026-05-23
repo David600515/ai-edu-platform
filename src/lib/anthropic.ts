@@ -1,30 +1,35 @@
-import Anthropic from "@anthropic-ai/sdk";
+const DEEPSEEK_BASE_URL = "https://api.deepseek.com/v1/chat/completions";
 
-const apiKey = process.env.ANTHROPIC_API_KEY;
+const apiKey = process.env.DEEPSEEK_API_KEY;
 
 if (!apiKey) {
-  console.warn("ANTHROPIC_API_KEY 未设置，AI 功能将无法使用");
+  console.warn("DEEPSEEK_API_KEY 未设置，AI 功能将无法使用");
 }
 
-export const anthropic = new Anthropic({
-  apiKey: apiKey || "dummy",
-});
-
-export async function callClaude(system: string, userMessages: Array<{ role: "user" | "assistant"; content: string }>) {
+export async function callDeepSeek(messages: Array<{ role: "system" | "user" | "assistant"; content: string }>) {
   if (!apiKey) {
-    throw new Error("ANTHROPIC_API_KEY not configured");
+    throw new Error("DEEPSEEK_API_KEY not configured");
   }
 
-  const response = await anthropic.messages.create({
-    model: "claude-sonnet-4-7-20251001",
-    max_tokens: 8000,
-    system,
-    messages: userMessages,
+  const response = await fetch(DEEPSEEK_BASE_URL, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${apiKey}`,
+    },
+    body: JSON.stringify({
+      model: "deepseek-chat",
+      messages,
+      max_tokens: 8000,
+      temperature: 0.7,
+    }),
   });
 
-  const content = response.content[0];
-  if (content.type === "text") {
-    return content.text;
+  if (!response.ok) {
+    const err = await response.text();
+    throw new Error(`DeepSeek API error (${response.status}): ${err}`);
   }
-  throw new Error("Unexpected response type from Claude");
+
+  const data = await response.json();
+  return data.choices[0].message.content;
 }

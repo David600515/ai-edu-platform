@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { callClaude } from "@/lib/anthropic";
-import { SYSTEM_PROMPTS, buildEvaluatePrompt } from "@/lib/ai-prompts";
+import { callDeepSeek } from "@/lib/anthropic";
+import { buildEvaluatePrompt } from "@/lib/ai-prompts";
 
 export async function POST(req: NextRequest) {
   try {
@@ -34,14 +34,14 @@ export async function POST(req: NextRequest) {
       difficulty: t.difficulty,
     }));
 
-    const prompt = buildEvaluatePrompt({
+    const messages = buildEvaluatePrompt({
       studentName: student.name,
       grade: student.grade,
       subjects: student.subjects,
       recentTests,
     });
 
-    const evaluation = await callClaude(SYSTEM_PROMPTS.evaluateStudent, [prompt]);
+    const evaluation = await callDeepSeek(messages);
 
     return NextResponse.json({ evaluation });
   } catch (error: any) {

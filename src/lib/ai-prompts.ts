@@ -16,9 +16,11 @@ export function buildGeneratePrompt(params: {
 }) {
   const { subject, textbookVersion, grade, difficulty, count, recentScores, historicalAccuracy, examContent } = params;
 
-  return {
-    role: "user" as const,
-    content: `请为以下学生生成选择题测试。
+  return [
+    { role: "system" as const, content: SYSTEM_PROMPTS.generateQuestions },
+    {
+      role: "user" as const,
+      content: `请为以下学生生成选择题测试。
 
 学生信息：
 - 年级：${grade}
@@ -48,9 +50,9 @@ ${examContent ? `- 近期试卷内容：\n${examContent}` : ""}
       "difficulty": ${difficulty}
     }
   ]
-}
-`,
-  };
+}`,
+    },
+  ];
 }
 
 export function buildEvaluatePrompt(params: {
@@ -61,9 +63,11 @@ export function buildEvaluatePrompt(params: {
 }) {
   const { studentName, grade, subjects, recentTests } = params;
 
-  return {
-    role: "user" as const,
-    content: `请对以下学生进行学业水平评估。
+  return [
+    { role: "system" as const, content: SYSTEM_PROMPTS.evaluateStudent },
+    {
+      role: "user" as const,
+      content: `请对以下学生进行学业水平评估。
 
 学生：${studentName}
 年级：${grade}
@@ -90,5 +94,6 @@ ${recentTests.length > 0
 6. 预估高考可达水平（如果有足够数据）
 
 请用中文输出结构化评估报告。`,
-  };
+    },
+  ];
 }
