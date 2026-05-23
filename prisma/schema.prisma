@@ -1,0 +1,74 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Student {
+  id          String    @id @default(cuid())
+  name        String
+  grade       String
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  subjects    Subject[]
+  exams       ExamUpload[]
+  testSessions TestSession[]
+}
+
+model Subject {
+  id              String   @id @default(cuid())
+  name            String
+  textbookVersion String
+  currentScore    Float?
+  studentId       String
+  student         Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  testSessions    TestSession[]
+}
+
+model ExamUpload {
+  id          String   @id @default(cuid())
+  title       String
+  fileName    String
+  fileContent String?
+  subject     String
+  grade       String
+  studentId   String
+  student     Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+}
+
+model TestSession {
+  id          String   @id @default(cuid())
+  title       String
+  subjectId   String
+  subject     Subject  @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  studentId   String
+  student     Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  difficulty  Int
+  totalScore  Int
+  obtainedScore Int
+  accuracy    Float
+  createdAt   DateTime @default(now())
+
+  questions   Question[]
+}
+
+model Question {
+  id            String      @id @default(cuid())
+  content       String
+  options       String
+  correctAnswer String
+  explanation   String
+  difficulty    Int
+  userAnswer    String?
+  isCorrect     Boolean?
+  testSessionId String
+  testSession   TestSession @relation(fields: [testSessionId], references: [id], onDelete: Cascade)
+}
